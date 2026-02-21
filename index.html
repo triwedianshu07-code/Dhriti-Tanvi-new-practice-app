@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganpati Web Solutions - AI Magic v12</title>
+    <style>
+        :root {
+            --gold: #FFD700;
+            --tech-blue: #00E5FF;
+            --heart-red: #FF1744;
+            --bg-dark: #0A0A0B;
+            --success: #00FF00;
+            --error: #FF0000;
+            --edit: #FFFF00;
+            --ai-purple: #BB86FC;
+            --bg-speed: 20s;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--bg-dark);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #ai-motion-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #0A0A0B, #1a0b2e, #0b2e2e, #0A0A0B);
+            background-size: 400% 400%;
+            animation: nebula var(--bg-speed) ease infinite;
+        }
+        @keyframes nebula {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background: rgba(10, 10, 11, 0.95);
+            color: var(--gold);
+            text-align: center;
+            padding: 15px 0;
+            font-weight: bold;
+            font-size: 14px;
+            border-top: 1px solid rgba(255, 215, 0, 0.3);
+            backdrop-filter: blur(15px);
+            z-index: 2000;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .screen { 
+            display: none; 
+            height: 100vh;
+            padding: 20px 20px 100px 20px; 
+            box-sizing: border-box; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            overflow-y: auto;
+        }
+        .active { display: flex; }
+
+        .ganesh-3d { font-size: 80px; animation: rotate360 4s linear infinite; filter: drop-shadow(0 0 15px var(--gold)); }
+        @keyframes rotate360 { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+
+        .menu-container { display: flex; gap: 30px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
+        .icon-box { display: flex; flex-direction: column; align-items: center; width: 110px; }
+        .icon-btn { font-size: 70px; cursor: pointer; transition: 0.3s; filter: grayscale(1); opacity: 0.3; }
+        .candidate-icon { filter: grayscale(0); opacity: 1; }
+        
+        .diamond-ready { 
+            filter: grayscale(0) !important; 
+            opacity: 1 !important; 
+            filter: drop-shadow(0 0 30px var(--tech-blue)) !important;
+            animation: pulseDiamond 1.5s infinite alternate;
+        }
+
+        .typing-container {
+            background: rgba(255,255,255,0.05);
+            padding: 20px; border-radius: 20px;
+            width: 100%; max-width: 700px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        #display-box {
+            text-align: left; background: #000; padding: 20px;
+            border-radius: 10px; border: 1px solid #333; margin-bottom: 15px;
+            font-size: 18px; line-height: 1.6; min-height: 100px; white-space: pre-wrap;
+        }
+        .char-correct { color: var(--success); text-shadow: 0 0 5px var(--success); }
+        .char-error { background: var(--error); color: white; }
+        .char-back { background: var(--edit); color: black; } 
+        .char-current { border-bottom: 3px solid var(--tech-blue); background: rgba(0, 229, 255, 0.1); }
+
+        textarea { width: 100%; height: 80px; padding: 12px; border-radius: 8px; background: #111; color: white; border: 1px solid #444; }
+        button { background: var(--tech-blue); color: black; font-weight: bold; padding: 12px 30px; border: none; border-radius: 50px; cursor: pointer; }
+
+        #result-popup {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #111; border: 4px solid var(--gold); padding: 40px;
+            z-index: 3000; border-radius: 25px; width: 85%; max-width: 400px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ai-motion-bg"></div>
+    <footer>Developed by Mr. Anshu Triwedi (Engg)</footer>
+
+    <section id="qr-screen" class="screen active">
+        <div class="ganesh-3d">🕉️</div>
+        <h1 style="color:var(--gold); letter-spacing: 2px;">GANPATI WEB SOLUTIONS</h1>
+        <button onclick="startInitialMagic()">ACTIVATE SYSTEM</button>
+        <div id="heart-btn" class="icon-btn" onclick="goToMenu()" style="display:none; color:var(--heart-red); opacity: 1; filter: none;">❤</div>
+    </section>
+
+    <section id="menu-screen" class="screen">
+        <h2 style="color:var(--gold)">Main Control</h2>
+        <div class="menu-container">
+            <div class="icon-box"><div class="icon-btn candidate-icon" onclick="openRegistration()">👤</div><p>Register</p></div>
+            <div class="icon-box"><div id="diamond-icon" class="icon-btn" onclick="openTyping()">💎</div><p>Typing AI</p></div>
+        </div>
+    </section>
+
+    <section id="registration-screen" class="screen">
+        <div class="form-container" style="background:rgba(0,0,0,0.6); padding:30px; border-radius:20px; border:1px solid var(--gold); width:90%; max-width:400px;">
+            <h2 style="color:var(--gold)">Candidate Setup</h2>
+            <input type="text" id="reg-name" placeholder="Candidate Full Name *">
+            <input type="number" id="reg-phone" placeholder="Mobile Number *">
+            <input type="date" id="reg-dob" onchange="calculateAge()">
+            <p>Age: <span id="display-age" style="color:var(--tech-blue)">0</span></p>
+            <div id="captcha-box" style="letter-spacing: 8px; font-weight: 900; background:#333; padding:10px; margin:10px 0; color:var(--gold);"></div>
+            <input type="text" id="captcha-input" placeholder="Captcha Verification">
+            <button onclick="submitRegistration()">VERIFY & UNLOCK</button>
+        </div>
+    </section>
+
+    <section id="typing-screen" class="screen">
+        <div class="typing-container">
+            <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <select id="diff-select" onchange="loadParagraph()" style="width: 150px; background: #000; color: var(--gold); border: 1px solid var(--gold); padding: 5px;">
+                    <option value="beginner">Beginner</option>
+                    <option value="advanced">Advanced</option>
+                    <option value="expert">Expert</option>
+                </select>
+                <div id="prediction-box" style="color:var(--ai-purple); font-weight: bold; font-size: 12px;">AI GOAL: --</div>
+                <button onclick="speakText()" style="font-size:10px; padding: 5px 10px;">🔊 AI VOICE</button>
+            </div>
+            <div style="display:flex; justify-content: space-between; color:var(--tech-blue); font-weight: bold; margin-bottom: 10px;">
+                <span>⏱️ <span id="timer">0</span>s</span>
+                <span>⌨️ <span id="wpm">0</span> WPM</span>
+            </div>
+            <div id="display-box"></div>
+            <textarea id="typing-input" placeholder="Begin typing to engage AI pulse..." oninput="handleTyping()"></textarea>
+            <button onclick="checkCompletion()" style="background:var(--gold); margin-top:15px; width: 100%;">SEND RESULT</button>
+        </div>
+    </section>
+
+    <div id="result-popup">
+        <h2 style="color:var(--gold)">AI Result Analysis</h2>
+        <p id="pop-name"></p>
+        <p id="pop-wpm" style="font-size: 2rem; color:var(--tech-blue); margin: 10px 0;"></p>
+        <p id="pop-analysis" style="color:#aaa;"></p>
+        <button onclick="closePopup()" style="width:100%">CONTINUE</button>
+    </div>
+
+    <script>
+        let currentCaptcha = "", isRegistered = false, candidateName = "", errorCount = 0;
+        let startTime, timerInterval, currentPara = "", lastLen = 0, predictionMade = false;
+        
+        // Tracking pools for non-repetition
+        const history = { beginner: [], advanced: [], expert: [] };
+
+        // GENERATING 100 UNIQUE ITEMS PER CATEGORY
+        const library = {
+            beginner: Array.from({length: 100}, (_, i) => `Entry level sentence number ${i+1}. Keep your hands on the home row keys.`),
+            advanced: Array.from({length: 100}, (_, i) => `Ganpati Web Solutions Advanced Module ${i+1}. Engineer Anshu Triwedi recommends focusing on rhythmic accuracy to improve overall digital speed.`),
+            expert: Array.from({length: 100}, (_, i) => `High Complexity String [ID-${i+1}]: The architectural integrity of localized web systems requires synergistic integration of AI models and alphanumeric efficiency.`)
+        };
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playPulse() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(900, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(id === 'registration-screen') generateCaptcha();
+        }
+
+        function startInitialMagic() { 
+            document.getElementById('magic-start-btn')?.remove();
+            document.getElementById('heart-btn').style.display = 'block'; 
+        }
+
+        function goToMenu() { showScreen('menu-screen'); }
+        function openRegistration() { showScreen('registration-screen'); }
+
+        function calculateAge() {
+            const dob = new Date(document.getElementById('reg-dob').value);
+            document.getElementById('display-age').innerText = isNaN(dob) ? "0" : new Date().getFullYear() - dob.getFullYear();
+        }
+
+        function generateCaptcha() {
+            currentCaptcha = Math.random().toString(36).substring(2, 7).toUpperCase();
+            document.getElementById('captcha-box').innerText = currentCaptcha;
+        }
+
+        function submitRegistration() {
+            if(document.getElementById('captcha-input').value !== currentCaptcha) { alert("Captcha Invalid"); return; }
+            candidateName = document.getElementById('reg-name').value;
+            if(!candidateName) return alert("Enter Name");
+            isRegistered = true;
+            window.location.href = `mailto:triwedianshu54@gmail.com?subject=AI_Magic_User&body=User: ${candidateName}`;
+            document.getElementById('diamond-icon').classList.add('diamond-ready');
+            setTimeout(() => showScreen('menu-screen'), 500);
+        }
+
+        function openTyping() {
+            if(!isRegistered) return alert("Unlock via Registration");
+            showScreen('typing-screen');
+            loadParagraph();
+        }
+
+        function loadParagraph() {
+            const diff = document.getElementById('diff-select').value;
+            let pool = library[diff];
+            let used = history[diff];
+
+            // If all 100 are used, reset the history for that level
+            if(used.length === pool.length) history[diff] = [];
+
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * pool.length);
+            } while (history[diff].includes(randomIndex));
+
+            history[diff].push(randomIndex); // Track this index as "used"
+            currentPara = pool[randomIndex];
+            
+            document.getElementById('display-box').innerHTML = currentPara.split('').map(char => `<span>${char}</span>`).join('');
+            resetTyping();
+        }
+
+        function resetTyping() {
+            clearInterval(timerInterval);
+            document.getElementById('timer').innerText = "0";
+            document.getElementById('wpm').innerText = "0";
+            document.getElementById('typing-input').value = "";
+            document.getElementById('prediction-box').innerText = "AI GOAL: --";
+            document.documentElement.style.setProperty('--bg-speed', '20s');
+            startTime = null; lastLen = 0; errorCount = 0; predictionMade = false;
+        }
+
+        function handleTyping() {
+            if(!startTime) { startTime = new Date(); timerInterval = setInterval(updateStats, 1000); }
+            const input = document.getElementById('typing-input').value;
+            const spans = document.querySelectorAll('#display-box span');
+            
+            // Motion Background Feedback
+            const currentWpm = parseInt(document.getElementById('wpm').innerText);
+            document.documentElement.style.setProperty('--bg-speed', Math.max(1, 20 - (currentWpm/5)) + 's');
+
+            // AI Prediction
+            if(input.length === 12 && !predictionMade) {
+                const elapsed = (new Date() - startTime) / 1000;
+                const pred = Math.round((input.length / 5) / (elapsed / 60) + 10);
+                document.getElementById('prediction-box').innerText = `AI GOAL: ${pred} WPM`;
+                predictionMade = true;
+            }
+
+            spans.forEach((span, i) => {
+                if(i < input.length) {
+                    if(input.length < lastLen && i === input.length) span.className = 'char-back';
+                    else {
+                        const correct = input[i] === currentPara[i];
+                        if(correct) {
+                            if(input.length > lastLen) playPulse();
+                            span.className = 'char-correct';
+                        } else {
+                            errorCount++;
+                            span.className = 'char-error';
+                        }
+                    }
+                } else {
+                    span.className = (i === input.length) ? 'char-current' : '';
+                }
+            });
+            lastLen = input.length;
+        }
+
+        function updateStats() {
+            const elapsed = (new Date() - startTime) / 1000;
+            document.getElementById('timer').innerText = Math.floor(elapsed);
+            const wpm = Math.round((document.getElementById('typing-input').value.length / 5) / (elapsed / 60) || 0);
+            document.getElementById('wpm').innerText = wpm;
+        }
+
+        function speakText() { window.speechSynthesis.speak(new SpeechSynthesisUtterance(currentPara)); }
+
+        function checkCompletion() {
+            if(document.getElementById('typing-input').value.length < currentPara.length) { alert("Work Incomplete"); return; }
+            document.getElementById('pop-name').innerText = candidateName;
+            document.getElementById('pop-wpm').innerText = document.getElementById('wpm').innerText + " WPM";
+            document.getElementById('pop-analysis').innerText = `Level: ${document.getElementById('diff-select').value.toUpperCase()} | Errors: ${errorCount}`;
+            document.getElementById('result-popup').style.display = 'block';
+        }
+
+        function closePopup() { document.getElementById('result-popup').style.display = 'none'; loadParagraph(); }
+    </script>
+</body>
+</html>
